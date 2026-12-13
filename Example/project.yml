@@ -1,0 +1,28 @@
+name: SmartBottomBarExample
+options:
+  bundleIdPrefix: com.bhaveshbarot
+  deploymentTarget:
+    iOS: "13.0"
+  createIntermediateGroups: true
+settings:
+  BASE:
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+targets:
+  SmartBottomBarExample:
+    type: application
+    platform: iOS
+    sources:
+      - path: SmartBottomBarExample
+        excludes:
+          - "**/*.plist"
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.bhaveshbarot.SmartBottomBarExample
+      INFOPLIST_FILE: SmartBottomBarExample/Info.plist
+      TARGETED_DEVICE_FAMILY: "1,2"
+      IPHONEOS_DEPLOYMENT_TARGET: "13.0"
+      SWIFT_VERSION: "5.0"
+    info:
+      path: SmartBottomBarExample/Info.plist
+      properties:
+        UILaunchStoryboardName: ""

@@ -1,0 +1,43 @@
+# Xcode
+build/
+DerivedData/
+*.xcuserstate
+*.xcuserdata/
+xcuserdata/
+*.moved-aside
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# CocoaPods
+Pods/
+**/Pods/
+Podfile.lock
+**/Podfile.lock
+*.xcworkspace
+!default.xcworkspace
+Example/Pods/
+Example/*.xcworkspace
+Example/SmartBottomBarExample.xcworkspace
+
+# Swift Package Manager
+.build/
+.swiftpm/
+
+# macOS
+.DS_Store
+*.swp
+*~
+
+# Secrets / local agent notes
+.env*
+credentials.json
+PROJECT_STATE.md
+CLAUDE.md
+AGENTS.md
+.claude/
+secrets/
+
+# Accidental nested clones
+smart-bottom-bar-ios/
