@@ -10,6 +10,10 @@ Pure native **UIKit** bottom tab bar with **nine visual variants** — the iOS C
 
 Works from **Swift**, **SwiftUI**, and **Objective-C**. Zero third-party dependencies.
 
+<p align="center">
+  <img src="media/demo-lcd.png" alt="SmartBottomBar liquidGlass demo on iPhone Simulator" width="280" />
+</p>
+
 ## Features
 
 - **9 styles, one API** — `flat`, `curved`, `floating`, `wave`, `liquidGlass`, `notchedFab`, `material`, `segmented`, `sidebar`
