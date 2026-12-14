@@ -22,6 +22,14 @@ public class SBBSmartBottomBarConfiguration: NSObject {
   @objc public var floatingMargin: NSNumber?
   @objc public var bubbleSize: CGFloat = SBBTheme.waveBubble
 
+  // MARK: - Typography / selection (zero extra deps)
+  /// Default label font for all tabs. Overridden per-item via `SBBBottomBarItem.font`.
+  @objc public var labelFont: UIFont?
+  /// Font used when a tab is selected. Falls back to `labelFont`.
+  @objc public var activeLabelFont: UIFont?
+  /// `.circle` fills the tab slot; `.none` is color-only (Wave always uses color-only).
+  @objc public var selectionStyle: SBBSelectionStyle = .circle
+
   /// `nil` = auto from layout direction; `@YES` / `@NO` force.
   @objc public var rtl: NSNumber?
   @objc public var glass: SBBGlassConfig = SBBGlassConfig()

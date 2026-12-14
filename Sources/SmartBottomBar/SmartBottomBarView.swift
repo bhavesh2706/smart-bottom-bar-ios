@@ -1,11 +1,6 @@
 import UIKit
 
 /// Pure UIKit bottom bar — usable from Swift and Objective-C.
-///
-/// ```objc
-/// SBBSmartBottomBarView *bar = [[SBBSmartBottomBarView alloc] initWithFrame:CGRectZero];
-/// bar.configuration = config;
-/// ```
 @objc(SBBSmartBottomBarView)
 public final class SmartBottomBarView: UIView {
   @objc public var configuration: SBBSmartBottomBarConfiguration = SBBSmartBottomBarConfiguration() {
@@ -14,9 +9,8 @@ public final class SmartBottomBarView: UIView {
 
   private var engine: BarEngine?
   private let layoutView = VariantLayoutView()
-  private var bottomConstraint: NSLayoutConstraint?
   private var heightConstraint: NSLayoutConstraint?
-  private var translateConstraint: NSLayoutConstraint?
+  private var widthConstraint: NSLayoutConstraint?
 
   public override init(frame: CGRect) {
     super.init(frame: frame)
@@ -49,6 +43,10 @@ public final class SmartBottomBarView: UIView {
 
     let h = heightAnchor.constraint(equalToConstant: SBBTheme.iosTabHeight + 34)
     heightConstraint = h
+    let w = widthAnchor.constraint(equalToConstant: SBBTheme.defaultSidebarWidth)
+    widthConstraint = w
+    w.isActive = false
+
     NSLayoutConstraint.activate([
       layoutView.leadingAnchor.constraint(equalTo: leadingAnchor),
       layoutView.trailingAnchor.constraint(equalTo: trailingAnchor),
@@ -80,14 +78,14 @@ public final class SmartBottomBarView: UIView {
     reload()
   }
 
-  public override func layoutSubviews() {
-    super.layoutSubviews()
-    reload(layoutPass: true)
-  }
-
   public override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
     super.traitCollectionDidChange(previousTraitCollection)
     reload()
+  }
+
+  /// Whether the resolved variant is the vertical sidebar rail.
+  @objc public var isSidebarLayout: Bool {
+    engine?.state.variant == .sidebar || configuration.variant == .sidebar
   }
 
   /// Force a rebuild after mutating `configuration` properties in place.
@@ -100,32 +98,53 @@ public final class SmartBottomBarView: UIView {
     }
     guard let state = engine?.state else { return }
 
-    if state.placement == .overlay {
-      // Host should pin to bottom; we only size ourselves.
-    }
-
     let withFab = state.wantsFab && state.fab != nil
     let raised = withFab && !(state.variant == .liquidGlass && state.glass.fabPlacement == .embedded)
-    let extra = raised ? state.fabExtra : (state.variant == .wave && !withFab ? state.bubbleSize * 0.38 : 0)
-    let margin: CGFloat = {
+    let cradleOverflow = max(0, state.fabSize * 0.5 - 14)
+    let bumpExtra: CGFloat = {
+      guard state.variant == .curved, withFab else { return 0 }
+      return cradleOverflow
+    }()
+    let waveExtra: CGFloat = {
+      if state.variant != .wave { return 0 }
+      return withFab ? cradleOverflow : state.bubbleSize * 0.42
+    }()
+    let fabExtra: CGFloat = {
+      guard raised else { return 0 }
+      let base = max(state.fabExtra, state.fabSize * 0.45)
       switch state.variant {
-      case .floating, .liquidGlass: return state.floatingMargin
-      case .segmented: return 6
+      case .segmented: return state.fabSize * 0.28
+      case .material: return state.fabSize * 0.55
+      case .curved, .wave: return 0
+      default: return base
+      }
+    }()
+    let topExtra = max(fabExtra, waveExtra, bumpExtra)
+
+    let floatMargin: CGFloat = {
+      switch state.variant {
+      case .liquidGlass: return max(state.floatingMargin, 14)
+      case .floating: return max(state.floatingMargin, 14)
+      case .segmented: return 10
       default: return 0
       }
     }()
 
-    let totalHeight = state.barHeight + state.insets.bottom + extra + margin
-    heightConstraint?.constant = totalHeight
-    layoutMargins = UIEdgeInsets(
-      top: 0,
-      left: state.insets.left,
-      bottom: state.insets.bottom,
-      right: state.insets.right
-    )
+    if state.variant == .sidebar {
+      heightConstraint?.isActive = false
+      widthConstraint?.constant = state.sidebarWidth + state.insets.left
+      widthConstraint?.isActive = true
+    } else {
+      widthConstraint?.isActive = false
+      heightConstraint?.isActive = true
+      // Capsule/bar + float gap + home-indicator inset + raised FAB/wave headroom.
+      let totalHeight = state.barHeight + state.insets.bottom + topExtra + floatMargin
+      heightConstraint?.constant = totalHeight
+    }
 
     layoutView.apply(state)
 
+    let totalHeight = heightConstraint?.constant ?? bounds.height
     let hiddenOffset = totalHeight + 24
     let targetY: CGFloat
     if !state.isVisible, state.translateOnHide {
@@ -143,22 +162,18 @@ public final class SmartBottomBarView: UIView {
     }
     if layoutPass {
       applyTransform()
+      layoutView.layoutIfNeeded()
     } else {
-      BarHelpers.animate(reduceMotion: state.reduceMotion, animations: applyTransform)
+      BarHelpers.animate(reduceMotion: state.reduceMotion, animations: applyTransform) { [weak self] _ in
+        // Constraint animation ends on the final frame; rebuild the cup mask there.
+        self?.layoutView.layoutIfNeeded()
+      }
     }
   }
 
   @objc public func select(key: String) {
-    let changed = engine?.handlePress(key: key) ?? false
-    if configuration.activeKey == nil {
-      // uncontrolled — engine updated internal key; refresh
-      reload()
-    } else if changed {
-      // controlled — host should set activeKey via onChange
-      reload()
-    } else {
-      reload()
-    }
+    _ = engine?.handlePress(key: key)
+    reload()
   }
 
   @objc public var activeKey: String? {
@@ -168,8 +183,6 @@ public final class SmartBottomBarView: UIView {
       reload()
     }
   }
-
-  // MARK: - Keyboard
 
   @objc private func keyboardWillChange(_ note: Notification) {
     guard configuration.keyboardBehavior != .none else { return }

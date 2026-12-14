@@ -8,30 +8,44 @@ final class BarItemView: UIControl {
   private let iconView = UIImageView()
   private let titleLabel = UILabel()
   private let badge = BadgeView()
-  private let pill = UIView()
+  private let selectionCircle = UIView()
   private var stack = UIStackView()
   private var currentFeedback: SBBPressFeedback?
+  private var iconWidth: NSLayoutConstraint!
+  private var iconHeight: NSLayoutConstraint!
+  private var circleWidth: NSLayoutConstraint!
+  private var circleHeight: NSLayoutConstraint!
+  private var stackCenterY: NSLayoutConstraint!
+  private var stackBottom: NSLayoutConstraint!
+  private var wantsSelectionCircle = false
+  private var selectionFill: UIColor = .clear
+  private var usesTemplateIcon = true
 
   override init(frame: CGRect) {
     super.init(frame: frame)
+    clipsToBounds = false
     accessibilityTraits = .button
     isAccessibilityElement = true
 
-    pill.isUserInteractionEnabled = false
-    pill.isHidden = true
-    pill.translatesAutoresizingMaskIntoConstraints = false
-    addSubview(pill)
+    selectionCircle.isUserInteractionEnabled = false
+    selectionCircle.isHidden = true
+    selectionCircle.translatesAutoresizingMaskIntoConstraints = false
+    insertSubview(selectionCircle, at: 0)
 
     iconView.contentMode = .scaleAspectFit
     iconView.translatesAutoresizingMaskIntoConstraints = false
     titleLabel.font = .systemFont(ofSize: 10, weight: .medium)
     titleLabel.textAlignment = .center
     titleLabel.numberOfLines = 1
-    titleLabel.adjustsFontForContentSizeCategory = true
+    titleLabel.lineBreakMode = .byTruncatingTail
+    titleLabel.adjustsFontForContentSizeCategory = false
+    titleLabel.clipsToBounds = false
+    titleLabel.setContentCompressionResistancePriority(.required, for: .vertical)
+    titleLabel.setContentHuggingPriority(.required, for: .vertical)
 
     stack.axis = .vertical
     stack.alignment = .center
-    stack.spacing = 2
+    stack.spacing = 4
     stack.isUserInteractionEnabled = false
     stack.translatesAutoresizingMaskIntoConstraints = false
     stack.addArrangedSubview(iconView)
@@ -41,30 +55,41 @@ final class BarItemView: UIControl {
     badge.translatesAutoresizingMaskIntoConstraints = false
     addSubview(badge)
 
+    iconWidth = iconView.widthAnchor.constraint(equalToConstant: SBBTheme.defaultIconSize)
+    iconHeight = iconView.heightAnchor.constraint(equalToConstant: SBBTheme.defaultIconSize)
+    circleWidth = selectionCircle.widthAnchor.constraint(equalToConstant: 44)
+    circleHeight = selectionCircle.heightAnchor.constraint(equalToConstant: 44)
+    stackCenterY = stack.centerYAnchor.constraint(equalTo: centerYAnchor)
+    stackBottom = stack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -2)
+    stackBottom.isActive = false
+
     NSLayoutConstraint.activate([
       widthAnchor.constraint(greaterThanOrEqualToConstant: SBBTheme.minHit),
       heightAnchor.constraint(greaterThanOrEqualToConstant: SBBTheme.minHit),
-      stack.centerXAnchor.constraint(equalTo: centerXAnchor),
-      stack.centerYAnchor.constraint(equalTo: centerYAnchor),
       stack.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor, constant: 2),
       stack.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -2),
-      iconView.widthAnchor.constraint(equalToConstant: SBBTheme.defaultIconSize),
-      iconView.heightAnchor.constraint(equalToConstant: SBBTheme.defaultIconSize),
-      pill.centerXAnchor.constraint(equalTo: iconView.centerXAnchor),
-      pill.centerYAnchor.constraint(equalTo: iconView.centerYAnchor),
-      pill.widthAnchor.constraint(equalToConstant: 56),
-      pill.heightAnchor.constraint(equalToConstant: 32),
+      stack.centerXAnchor.constraint(equalTo: centerXAnchor),
+      stackCenterY,
+      stack.topAnchor.constraint(greaterThanOrEqualTo: topAnchor, constant: 2),
+      iconWidth, iconHeight,
+      selectionCircle.centerXAnchor.constraint(equalTo: centerXAnchor),
+      selectionCircle.centerYAnchor.constraint(equalTo: iconView.centerYAnchor),
+      circleWidth, circleHeight,
       badge.topAnchor.constraint(equalTo: iconView.topAnchor, constant: -4),
-      badge.leadingAnchor.constraint(equalTo: iconView.trailingAnchor, constant: -6),
+      badge.leadingAnchor.constraint(equalTo: iconView.trailingAnchor, constant: -8),
     ])
 
     addTarget(self, action: #selector(handleTap), for: .touchUpInside)
-    let long = UILongPressGestureRecognizer(target: self, action: #selector(handleLong(_:)))
-    addGestureRecognizer(long)
+    addGestureRecognizer(UILongPressGestureRecognizer(target: self, action: #selector(handleLong(_:))))
   }
 
   @available(*, unavailable)
   required init?(coder: NSCoder) { fatalError() }
+
+  override func layoutSubviews() {
+    super.layoutSubviews()
+    updateSelectionCircleSize()
+  }
 
   func configure(
     item: SBBBottomBarItem,
@@ -74,35 +99,59 @@ final class BarItemView: UIControl {
     iconSize: CGFloat,
     badgeMax: Int,
     pressFeedback: SBBPressFeedback?,
-    showPill: Bool,
+    showSelectionCircle: Bool,
+    labelFont: UIFont?,
+    activeLabelFont: UIFont?,
+    itemFont: UIFont?,
+    itemActiveFont: UIFont?,
+    selectionFill: UIColor?,
     compact: Bool,
-    vertical: Bool
+    vertical: Bool,
+    pinToBottom: Bool = false
   ) {
     itemKey = item.key
     currentFeedback = pressFeedback
     isEnabled = !item.isDisabled
     alpha = item.isDisabled ? 0.4 : 1
+    wantsSelectionCircle = showSelectionCircle
+    self.selectionFill = selectionFill ?? colors.indicator
 
     let iconColor = active ? (item.activeColor ?? colors.active) : (item.color ?? colors.inactive)
     let labelColor = active ? (item.activeColor ?? colors.label) : (item.color ?? colors.inactiveLabel)
     let image = (active && item.activeIcon != nil) ? item.activeIcon : item.icon
-    iconView.image = image?.withRenderingMode(.alwaysTemplate)
-    iconView.tintColor = iconColor
-    iconView.constraints.filter { $0.firstAttribute == .width || $0.firstAttribute == .height }.forEach {
-      $0.constant = iconSize
+    usesTemplateIcon = item.templateIcon
+    if usesTemplateIcon {
+      iconView.image = image?.withRenderingMode(.alwaysTemplate)
+      iconView.tintColor = iconColor
+    } else {
+      iconView.image = image?.withRenderingMode(.alwaysOriginal)
+      iconView.tintColor = nil
     }
+    iconWidth.constant = iconSize
+    iconHeight.constant = iconSize
 
     let showLabel = labelPosition != .hidden && !(compact && !active) && !(item.label ?? "").isEmpty
     titleLabel.isHidden = !showLabel
     titleLabel.text = item.label
     titleLabel.textColor = labelColor
+    if active {
+      titleLabel.font = itemActiveFont ?? activeLabelFont ?? itemFont ?? labelFont
+        ?? .systemFont(ofSize: 10, weight: .semibold)
+    } else {
+      titleLabel.font = itemFont ?? labelFont ?? .systemFont(ofSize: 10, weight: .medium)
+    }
 
-    stack.axis = (labelPosition == .beside || vertical) ? .horizontal : .vertical
-    stack.spacing = vertical ? 6 : 2
+    stack.axis = (!vertical && labelPosition == .beside) ? .horizontal : .vertical
+    stack.spacing = vertical ? 8 : 4
+    stackCenterY.isActive = !pinToBottom
+    stackBottom.isActive = pinToBottom
 
-    pill.isHidden = !showPill || !active
-    pill.backgroundColor = colors.indicator
-    pill.layer.cornerRadius = 16
+    selectionCircle.isHidden = !showSelectionCircle || !active
+    selectionCircle.backgroundColor = self.selectionFill
+    updateSelectionCircleSize()
+
+    bringSubviewToFront(stack)
+    bringSubviewToFront(badge)
 
     badge.configure(
       kind: item.resolvedBadge,
@@ -115,6 +164,19 @@ final class BarItemView: UIControl {
     accessibilityHint = item.accessibilityHintOverride
     accessibilityTraits = active ? [.button, .selected] : .button
     if item.isDisabled { accessibilityTraits.insert(.notEnabled) }
+  }
+
+  private func updateSelectionCircleSize() {
+    guard wantsSelectionCircle, !selectionCircle.isHidden else { return }
+    let w = bounds.width
+    let h = bounds.height
+    guard w > 1, h > 1 else { return }
+    let side = max(48, min(w - 2, max(h, w * 0.72)))
+    circleWidth.constant = side
+    circleHeight.constant = side
+    selectionCircle.layer.cornerRadius = side / 2
+    selectionCircle.clipsToBounds = true
+    selectionCircle.backgroundColor = selectionFill
   }
 
   override var isHighlighted: Bool {
@@ -135,7 +197,6 @@ final class BarItemView: UIControl {
   }
 
   @objc private func handleTap() { onTap?() }
-
   @objc private func handleLong(_ g: UILongPressGestureRecognizer) {
     if g.state == .began { onLongPress?() }
   }

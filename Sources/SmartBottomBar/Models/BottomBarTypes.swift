@@ -123,6 +123,12 @@ import UIKit
   @objc public var scale: NSNumber?
 }
 
+/// How the active tab is highlighted (Wave always forces color-only).
+@objc public enum SBBSelectionStyle: Int {
+  case circle = 0
+  case none
+}
+
 /// Palette overrides. Top-level keys apply to both schemes; `light` / `dark` refine one.
 @objc public class SBBBarColorOverrides: NSObject {
   @objc public var background: UIColor?

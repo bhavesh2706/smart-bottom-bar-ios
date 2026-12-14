@@ -60,11 +60,22 @@ enum BarHelpers {
     safeArea: Bool
   ) -> ResolvedInsets {
     let base = safeArea ? fallback : ResolvedInsets.zero
+    guard let insets else { return base }
+    // Never let an early 0 inset (pre-safe-area layout) wipe the home-indicator
+    // fallback — that was clipping tab labels into the bottom edge.
+    if safeArea {
+      return ResolvedInsets(
+        top: max(insets.top, base.top),
+        left: max(insets.left, base.left),
+        bottom: max(insets.bottom, base.bottom),
+        right: max(insets.right, base.right)
+      )
+    }
     return ResolvedInsets(
-      top: insets?.top ?? base.top,
-      left: insets?.left ?? base.left,
-      bottom: insets?.bottom ?? base.bottom,
-      right: insets?.right ?? base.right
+      top: insets.top,
+      left: insets.left,
+      bottom: insets.bottom,
+      right: insets.right
     )
   }
 

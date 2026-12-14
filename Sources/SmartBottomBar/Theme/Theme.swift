@@ -2,13 +2,13 @@ import UIKit
 
 public enum SBBTheme {
   public static let minHit: CGFloat = 44
-  public static let iosTabHeight: CGFloat = 49
-  public static let defaultBarHeight: CGFloat = 56
-  public static let materialBarHeight: CGFloat = 80
-  public static let segmentedHeight: CGFloat = 44
+  public static let iosTabHeight: CGFloat = 84
+  public static let defaultBarHeight: CGFloat = 86
+  public static let materialBarHeight: CGFloat = 100
+  public static let segmentedHeight: CGFloat = 92
   public static let defaultFabSize: CGFloat = 56
   public static let defaultIconSize: CGFloat = 24
-  public static let defaultSidebarWidth: CGFloat = 80
+  public static let defaultSidebarWidth: CGFloat = 84
   public static let floatingMargin: CGFloat = 12
   public static let waveBubble: CGFloat = 64
   public static let notchRadius: CGFloat = 36
@@ -19,8 +19,8 @@ public enum SBBTheme {
     case .material: return materialBarHeight
     case .segmented: return segmentedHeight
     case .flat: return iosTabHeight
-    case .floating: return 58
-    case .liquidGlass: return 62
+    case .floating: return 90
+    case .liquidGlass: return 92
     case .curved, .notchedFab, .wave, .sidebar: return defaultBarHeight
     }
   }
@@ -39,6 +39,7 @@ public enum SBBTheme {
       layer.shadowOpacity = 0
       layer.shadowRadius = 0
       layer.shadowOffset = .zero
+      layer.shadowPath = nil
       layer.masksToBounds = false
       return
     }
@@ -46,13 +47,13 @@ public enum SBBTheme {
     layer.masksToBounds = false
     switch level {
     case .raised:
-      layer.shadowOpacity = 0.28
-      layer.shadowRadius = 18
+      layer.shadowOpacity = 0.22
+      layer.shadowRadius = 16
       layer.shadowOffset = CGSize(width: 0, height: 8)
     case .soft:
-      layer.shadowOpacity = 0.14
+      layer.shadowOpacity = 0.12
       layer.shadowRadius = 10
-      layer.shadowOffset = CGSize(width: 0, height: 3)
+      layer.shadowOffset = CGSize(width: 0, height: 4)
     }
   }
 
@@ -126,7 +127,7 @@ public enum SBBPalette {
       p.label = UIColor(hex: 0x1D1B20)
       p.inactive = UIColor(hex: 0x49454F)
       p.inactiveLabel = UIColor(hex: 0x49454F)
-      p.indicator = UIColor(hex: 0xE8DEF8)
+      p.indicator = UIColor(hex: 0xD0BCFF)
       p.fab = UIColor(hex: 0x6750A4)
       return p
     case .liquidGlass:

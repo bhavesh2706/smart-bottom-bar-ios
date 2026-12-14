@@ -2,8 +2,9 @@ import UIKit
 
 /// One tab — mirrors RN `BottomBarItem`.
 ///
-/// Icons are `UIImage` (SF Symbols or assets). For SwiftUI, use the helper
-/// initializers that take system image names.
+/// Icons are `UIImage` — any format UIKit loads (PNG, JPEG, HEIC, PDF vector
+/// assets, Asset Catalog SVG). Pass a rendered `UIImage` for custom SVG files
+/// (no SVG runtime dependency — keeps the pod lightweight).
 @objc(SBBBottomBarItem)
 public class SBBBottomBarItem: NSObject {
   @objc public var key: String
@@ -23,6 +24,14 @@ public class SBBBottomBarItem: NSObject {
   @objc public var color: UIColor?
   @objc public var activeColor: UIColor?
   @objc public var badgeColor: UIColor?
+  /// Optional per-item selection disc fill (overrides palette `indicator`).
+  @objc public var selectedBackgroundColor: UIColor?
+  /// Per-item font. Falls back to configuration `labelFont`.
+  @objc public var font: UIFont?
+  @objc public var activeFont: UIFont?
+  /// When `true` (default), icon is tinted with active/inactive colors.
+  /// Set `false` for full-color PNG/JPEG/SVG renders.
+  @objc public var templateIcon: Bool = true
   @objc public var testID: String?
 
   @objc public init(key: String) {
@@ -44,6 +53,38 @@ public class SBBBottomBarItem: NSObject {
     if let activeSystemImage {
       self.activeIcon = UIImage(systemName: activeSystemImage)
     }
+  }
+
+  /// Asset catalog / bundle image (PNG, JPEG, PDF, Asset Catalog SVG, etc.).
+  @objc public convenience init(
+    key: String,
+    label: String?,
+    imageNamed: String,
+    activeImageNamed: String? = nil,
+    templateIcon: Bool = true
+  ) {
+    self.init(key: key)
+    self.label = label
+    self.icon = UIImage(named: imageNamed)
+    if let activeImageNamed {
+      self.activeIcon = UIImage(named: activeImageNamed)
+    }
+    self.templateIcon = templateIcon
+  }
+
+  /// Any preloaded `UIImage` (file URL, data, rendered SVG, etc.).
+  @objc public convenience init(
+    key: String,
+    label: String?,
+    image: UIImage?,
+    activeImage: UIImage? = nil,
+    templateIcon: Bool = true
+  ) {
+    self.init(key: key)
+    self.label = label
+    self.icon = image
+    self.activeIcon = activeImage
+    self.templateIcon = templateIcon
   }
 
   public var resolvedBadge: BadgeKind {

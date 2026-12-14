@@ -1,54 +1,55 @@
-# SmartBottomBar (iOS)
+# SmartBottomBar
 
-[![CocoaPods](https://img.shields.io/badge/CocoaPods-SmartBottomBar-red.svg)](SmartBottomBar.podspec)
+[![CocoaPods](https://img.shields.io/cocoapods/v/SmartBottomBar.svg)](https://cocoapods.org/pods/SmartBottomBar)
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![platforms](https://img.shields.io/badge/platform-iOS%2015%2B-lightgrey.svg)
 ![languages](https://img.shields.io/badge/Swift%20%7C%20SwiftUI%20%7C%20ObjC-supported-brightgreen.svg)
 ![dependencies](https://img.shields.io/badge/deps-0-brightgreen.svg)
 
-Pure native **UIKit** bottom tab bar with **nine visual variants** — the iOS CocoaPods twin of [`react-native-smart-bottom-bars`](https://www.npmjs.com/package/react-native-smart-bottom-bars).
+One native **iOS bottom tab bar**, **nine styles** — flat, curved, floating, wave, **Liquid Glass**, notched FAB, Material 3, segmented and a tablet sidebar. Center FAB, badges, dark mode, RTL and full theming. **Zero third-party dependencies.** Works from **Swift**, **SwiftUI**, and **Objective-C**.
 
-Works from **Swift**, **SwiftUI**, and **Objective-C**. Zero third-party dependencies.
+The CocoaPods twin of [`react-native-smart-bottom-bars`](https://www.npmjs.com/package/react-native-smart-bottom-bars).
+
+**[GitHub](https://github.com/bhavesh2706/smart-bottom-bar-ios) · [Issues](https://github.com/bhavesh2706/smart-bottom-bar-ios/issues) · [Example app](Example/) · [Contributing](CONTRIBUTING.md)**
+
+## Preview
+
+Recorded on the iOS Simulator: every variant with the center FAB, plus Wave tab switches.
 
 <p align="center">
-  <img src="media/demo-lcd.png" alt="SmartBottomBar liquidGlass demo on iPhone Simulator" width="280" />
+  <img src="media/demo.gif" alt="SmartBottomBar: all nine variants and Wave tab switches on iOS Simulator" width="280" />
 </p>
 
 ## Features
 
-- **9 styles, one API** — `flat`, `curved`, `floating`, `wave`, `liquidGlass`, `notchedFab`, `material`, `segmented`, `sidebar`
-- **Center FAB** — mark an item with `isFab` / `fabKey` (2 + FAB + 2)
-- **Liquid Glass** — frosted capsule + selection lens; respects Reduce Transparency
-- **Theming** — light/dark palettes, brand color overrides, icon size, badges
-- **Production details** — safe-area insets as data, keyboard hide/offset, RTL, tablet sidebar breakpoint
-- **Accessible** — 44×44 hit targets, selected/disabled traits, badge announcements, Reduce Motion
+- **9 styles, one API** — switch with `variant` on `SBBSmartBottomBarConfiguration`.
+- **Center FAB** — mark an item with `isFab` / `fabKey` (2 tabs + FAB + 2 tabs); raised on every horizontal style, or embedded inside Liquid Glass.
+- **Liquid Glass** — frosted capsule with a selection lens. Respects Reduce Transparency.
+- **Theming** — brand colors for light and dark, fonts, icon size, selection style, badges, press feedback, margins and shapes.
+- **Any icon image** — SF Symbols, PNG/JPEG/HEIC/PDF, Asset Catalog SVG (as `UIImage`). No image libraries.
+- **Production details** — safe-area insets as data, keyboard hide/offset, RTL, tablet sidebar breakpoint.
+- **Accessible** — 44×44 hit targets, selected / disabled traits, badge announcements, Reduce Motion / Reduce Transparency.
+- **Light & fast** — pure UIKit drawing, no SVG runtime, **zero** CocoaPods dependencies beyond system frameworks.
 
 ## Install (CocoaPods)
-
-Add to your app `Podfile`:
 
 ```ruby
 platform :ios, '15.0'
 use_frameworks!
 
 target 'YourApp' do
-  # From git (recommended until trunk publish)
   pod 'SmartBottomBar',
       :git => 'https://github.com/bhavesh2706/smart-bottom-bar-ios.git',
       :tag => '1.0.0'
 
-  # Or local path while developing the library
+  # Local path while developing the library:
   # pod 'SmartBottomBar', :path => '../smartBottomBariOS'
 end
 ```
 
-Then:
-
 ```sh
 pod install
 ```
-
-Open the `.xcworkspace` and import:
 
 | Language | Import |
 | --- | --- |
@@ -60,23 +61,43 @@ Open the `.xcworkspace` and import:
 ```swift
 import SmartBottomBar
 
-let home = SBBBottomBarItem(key: "home", label: "Home", systemImage: "house", activeSystemImage: "house.fill")
+let home = SBBBottomBarItem(
+  key: "home",
+  label: "Home",
+  systemImage: "house",
+  activeSystemImage: "house.fill"
+)
 home.badgeValue = 3
+
 let add = SBBBottomBarItem(key: "add", label: "Add", systemImage: "plus")
 add.isFab = true
 
+let search = SBBBottomBarItem(key: "search", label: "Search", systemImage: "magnifyingglass")
+let alerts = SBBBottomBarItem(key: "alerts", label: "Alerts", systemImage: "bell")
+alerts.badgeDot = true
+let profile = SBBBottomBarItem(key: "profile", label: "Profile", systemImage: "person.crop.circle")
+
 let config = SBBSmartBottomBarConfiguration()
-config.items = [home, /* … */, add, /* … */]
+config.items = [home, search, add, alerts, profile]
 config.variant = .liquidGlass
 config.activeKey = "home"
+config.safeArea = true
+config.insets = SBBEdgeInsets(
+  top: view.safeAreaInsets.top,
+  left: view.safeAreaInsets.left,
+  bottom: view.safeAreaInsets.bottom,
+  right: view.safeAreaInsets.right
+)
 config.onChange = { key, index in
   // drive your navigation
 }
 
 let bar = SmartBottomBarView(configuration: config)
 view.addSubview(bar)
-// pin leading / trailing / bottom
+// pin leading / trailing / bottom to the view (not inside another SafeAreaView)
 ```
+
+That's it — change `variant` to try every style. Remove `isFab` for a plain five-tab bar.
 
 ## SwiftUI
 
@@ -88,7 +109,7 @@ struct RootView: View {
   @State private var tab = "home"
   var body: some View {
     ZStack(alignment: .bottom) {
-      Text(tab)
+      Text(tab).frame(maxWidth: .infinity, maxHeight: .infinity)
       SmartBottomBar(items: items, activeKey: $tab, variant: .floating)
     }
   }
@@ -107,7 +128,7 @@ SBBBottomBarItem *home = [[SBBBottomBarItem alloc] initWithKey:@"home"
 
 SBBSmartBottomBarConfiguration *config = [SBBSmartBottomBarConfiguration new];
 config.items = @[ home /*, … */ ];
-config.variant = SBBBottomBarVariantFlat;
+config.variant = SBBBottomBarVariantLiquidGlass;
 config.activeKey = @"home";
 config.onChange = ^(NSString *key, NSInteger index) { /* … */ };
 
@@ -118,19 +139,104 @@ See [Example/Usage-Swift.swift](Example/Usage-Swift.swift), [Example/Usage-Swift
 
 ## Variants
 
-| `variant` | Look |
-| --- | --- |
-| `flat` (default) | iOS-style bar + sliding indicator |
-| `curved` | Convex bump + raised FAB |
-| `floating` | Detached rounded pill |
-| `wave` | Bubble lifts the active tab |
-| `liquidGlass` | Translucent capsule + lens |
-| `notchedFab` | Scene-colored notch + FAB |
-| `material` | Material 3 pill indicator |
-| `segmented` | Equal capsules |
-| `sidebar` | Vertical rail (or auto via `breakpoint`) |
+| `variant` | Look | Best for |
+| --- | --- | --- |
+| `flat` (default) | iOS / UITabBar style, sliding indicator | Any app, closest to native |
+| `curved` | Center FAB in a smooth cradle | Apps with a primary action |
+| `floating` | Detached rounded pill with shadow | Modern, content-first screens |
+| `wave` | Hills + cradle (FAB) or bubble lift | Playful, consumer apps |
+| `liquidGlass` | Translucent capsule + lens | Media / photo-heavy screens |
+| `notchedFab` | FAB sitting in a cutout | Classic "create" action layout |
+| `material` | Material 3 nav bar with pill indicator | Material-styled apps |
+| `segmented` | Compact equal-width capsules | Few tabs, utility apps |
+| `sidebar` | Vertical navigation rail | Tablets, foldables, landscape |
 
-## Configuration (parity with RN)
+## Recipes
+
+### Safe area
+
+Pass insets as data — don't also wrap the bar in a safe-area container (that double-pads). Edge-bleed styles (`flat`, `curved`, `wave`, `notchedFab`, `material`) paint under the home indicator; labels stay above it.
+
+```swift
+config.safeArea = true
+config.insets = SBBEdgeInsets(
+  top: view.safeAreaInsets.top,
+  left: view.safeAreaInsets.left,
+  bottom: view.safeAreaInsets.bottom,
+  right: view.safeAreaInsets.right
+)
+// refresh in viewSafeAreaInsetsDidChange / traitCollectionDidChange
+```
+
+Without `insets`, the bar falls back to **34pt** on notched iPhones when `safeArea` is `true`.
+
+### Center FAB
+
+```swift
+let add = SBBBottomBarItem(key: "add", label: "Add", systemImage: "plus")
+add.isFab = true
+config.items = [home, search, add, alerts, profile]
+config.fabSize = 56
+// Liquid Glass: keep the FAB inside the capsule
+config.glass.fabPlacement = .embedded
+```
+
+### Brand colors & dark mode
+
+```swift
+let colors = SBBBarColorOverrides()
+colors.active = UIColor(hex: 0xE91E63)
+colors.label = UIColor(hex: 0xE91E63)
+colors.fab = UIColor(hex: 0xE91E63)
+colors.fabIcon = .white
+let dark = SBBBarColorOverrides()
+dark.active = UIColor(hex: 0xFF6090)
+dark.label = UIColor(hex: 0xFF6090)
+dark.fab = UIColor(hex: 0xFF6090)
+colors.dark = dark
+config.colors = colors
+config.colorScheme = .auto // .auto | .light | .dark
+```
+
+### Fonts, shapes & press feedback
+
+```swift
+config.labelFont = UIFont(name: "AvenirNext-Medium", size: 11)
+config.activeLabelFont = UIFont(name: "AvenirNext-DemiBold", size: 11)
+config.iconSize = 26
+config.selectionStyle = .circle // Wave / Curved+FAB stay color-only
+config.pressFeedback = SBBPressFeedback(scale: 0.92, opacity: 0.7)
+config.floatingMargin = 20
+config.bubbleSize = 56
+```
+
+### Badges
+
+```swift
+home.badgeValue = 120          // shows "99+" when badgeMax is 99
+alerts.badgeDot = true
+shop.badgeText = "new"
+shop.badgeColor = UIColor(hex: 0x34C759)
+config.badgeMax = 9
+```
+
+### Keyboard & visibility
+
+```swift
+config.keyboardBehavior = .hide // .hide | .offset | .none
+config.isVisible = !hideTabBar
+config.translateOnHide = true
+```
+
+### Tablet / foldable
+
+```swift
+config.variant = .floating
+config.breakpoint = 768
+config.sidebarWidth = 84
+```
+
+## Configuration reference
 
 | Prop | Type | Notes |
 | --- | --- | --- |
@@ -139,16 +245,34 @@ See [Example/Usage-Swift.swift](Example/Usage-Swift.swift), [Example/Usage-Swift
 | `activeKey` / `onChange` | controlled selection | re-tap fires `onDoubleTap` / `onScrollToTop` |
 | `insets` / `safeArea` | safe area as data | pass `view.safeAreaInsets` |
 | `colors` / `colorScheme` | theming | `.auto` / `.light` / `.dark` |
+| `labelFont` / `activeLabelFont` | `UIFont?` | custom font family / size / weight |
+| `selectionStyle` | `.circle` / `.none` | Wave is always color-only |
 | `keyboardBehavior` | hide / offset / none | default hide |
 | `glass` | liquid glass options | intensity, tint, FAB raised/embedded |
-| `breakpoint` | CGFloat | auto-switch to sidebar (e.g. `768`) |
+| `breakpoint` | `CGFloat` | auto-switch to sidebar (e.g. `768`) |
 | `hapticFeedback` | block | host owns haptics |
 
-## Example Podfile (local)
+## Custom icons
+
+```swift
+// SF Symbol
+let home = SBBBottomBarItem(key: "home", label: "Home", systemImage: "house", activeSystemImage: "house.fill")
+
+// Asset catalog / PNG / JPEG / PDF / Asset Catalog SVG
+let search = SBBBottomBarItem(key: "search", label: "Search", imageNamed: "ic_search", templateIcon: true)
+
+// Full-color bitmap (no tint)
+let logo = SBBBottomBarItem(key: "brand", label: "Brand", image: myUIImage, templateIcon: false)
+```
+
+> **SVG note:** Keep the pod dependency-free. Use Asset Catalog SVG/PDF (Xcode renders to `UIImage`), or pass a `UIImage` you rendered yourself. Raw `.svg` file parsing is intentionally not bundled.
+
+## Example
 
 ```sh
 cd Example
 pod install
+open SmartBottomBarExample.xcworkspace
 ```
 
 The example [Podfile](Example/Podfile) points at the parent pod via `:path => '../'`.
@@ -169,6 +293,10 @@ SBB* types — Objective-C visible
 - Xcode 15+
 - CocoaPods 1.11+
 - Swift 5
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, the UI checklist, and PR expectations.
 
 ## License
 

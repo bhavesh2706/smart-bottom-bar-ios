@@ -49,10 +49,15 @@ final class FabButtonView: UIControl {
     currentFeedback = pressFeedback
     sizeConstraint?.constant = size
     layer.cornerRadius = size / 2
-    backgroundColor = colors.fab
+    backgroundColor = item.selectedBackgroundColor ?? colors.fab
     let image = (active && item.activeIcon != nil) ? item.activeIcon : item.icon
-    iconView.image = image?.withRenderingMode(.alwaysTemplate)
-    iconView.tintColor = colors.fabIcon
+    if item.templateIcon {
+      iconView.image = image?.withRenderingMode(.alwaysTemplate)
+      iconView.tintColor = colors.fabIcon
+    } else {
+      iconView.image = image?.withRenderingMode(.alwaysOriginal)
+      iconView.tintColor = nil
+    }
     SBBTheme.applyShadow(to: layer, enabled: shadow, level: .raised)
     accessibilityLabel = item.accessibilityLabelOverride ?? item.label ?? item.key
     isEnabled = !item.isDisabled
