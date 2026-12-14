@@ -83,6 +83,66 @@ final class DemoViewController: UIViewController {
   override func viewDidAppear(_ animated: Bool) {
     super.viewDidAppear(animated)
     applySafeAreaInsets(force: true)
+    if ProcessInfo.processInfo.environment["SBB_AUTOPLAY"] == "1" {
+      startAutoplayDemo()
+    }
+  }
+
+  /// Scripted Shorts / README demo: all nine variants, Wave tab tour, FAB re-tap.
+  private func startAutoplayDemo() {
+    titleLabel.text = "SmartBottomBar"
+    var steps: [() -> Void] = []
+
+    func selectVariant(_ index: Int) {
+      selectedVariantIndex = index
+      updateChipSelection()
+      applyBarPinning(for: variants[index])
+      let config = makeConfig(variant: variants[index])
+      let insets = view.safeAreaInsets
+      config.insets = SBBEdgeInsets(
+        top: insets.top, left: insets.left, bottom: insets.bottom, right: insets.right
+      )
+      config.sceneColor = UIColor(hex: 0xE8EEF7)
+      bar.configuration = config
+      bar.reload()
+      view.layoutIfNeeded()
+      titleLabel.text = variantTitles[index]
+    }
+
+    func selectTab(_ key: String) {
+      selectedTab = key
+      bar.configuration.activeKey = key
+      bar.reload()
+      titleLabel.text = "\(variantTitles[selectedVariantIndex]) · \(key)"
+    }
+
+    // Hold each style, then a deeper Wave + Curved + Glass pass.
+    for index in 0..<variants.count {
+      let i = index
+      steps.append { selectVariant(i) }
+    }
+    steps.append { selectVariant(3); selectTab("home") }      // Wave
+    steps.append { selectTab("search") }
+    steps.append { selectTab("alerts") }
+    steps.append { selectTab("profile") }
+    steps.append { selectTab("add") }                         // FAB
+    steps.append { selectVariant(1); selectTab("home") }      // Curved
+    steps.append { selectTab("profile") }
+    steps.append { selectVariant(4); selectTab("home") }      // Liquid Glass
+    steps.append { selectTab("search") }
+    steps.append { selectTab("alerts") }
+    steps.append { selectVariant(0); selectTab("home") }      // Flat close
+
+    // ~45s reel — fits YouTube Shorts while holding each style long enough to read.
+    let stepDuration: TimeInterval = 2.0
+    for (offset, step) in steps.enumerated() {
+      DispatchQueue.main.asyncAfter(deadline: .now() + 1.0 + Double(offset) * stepDuration) {
+        UIView.animate(withDuration: 0.32, delay: 0, options: [.curveEaseInOut]) {
+          step()
+          self.view.layoutIfNeeded()
+        }
+      }
+    }
   }
 
   override func viewDidLayoutSubviews() {
