@@ -308,9 +308,11 @@ final class VariantLayoutView: UIView {
       if !barTrailing.isActive { barTrailing.isActive = true }
       if !barHeight.isActive { barHeight.isActive = true }
 
+      // Shaped cradles paint under the home indicator. Flat/Material match RN:
+      // white chrome ends above the inset (no tall empty chin under labels).
       let edgeBleed: Bool = {
         switch state.variant {
-        case .flat, .curved, .notchedFab, .wave, .material: return true
+        case .curved, .notchedFab, .wave: return true
         default: return false
         }
       }()
@@ -325,7 +327,6 @@ final class VariantLayoutView: UIView {
         top = max(0, topExtra - amp)
         height += amp
       }
-      // Full-bleed styles paint under the home indicator; floated styles sit above it.
       if edgeBleed {
         height += safeBottom
         barBottom.constant = 0
@@ -414,8 +415,10 @@ final class VariantLayoutView: UIView {
       SBBTheme.applyShadow(to: barView.layer, enabled: true, level: .raised)
       contentPadLeading.constant = 10
       contentPadTrailing.constant = -10
+      // Room for 36pt selection disc above the icon; keep bottom of capsule tight.
       contentPadTop.constant = 8
-      contentPadBottom.constant = -16
+      contentPadBottom.constant = -4
+      contentRow.alignment = .fill
 
     case .floating:
       applyCorner(28)
@@ -424,7 +427,8 @@ final class VariantLayoutView: UIView {
       contentPadLeading.constant = 6
       contentPadTrailing.constant = -6
       contentPadTop.constant = 8
-      contentPadBottom.constant = -16
+      contentPadBottom.constant = -4
+      contentRow.alignment = .fill
 
     case .segmented:
       applyCorner(state.barHeight / 2)
@@ -432,8 +436,9 @@ final class VariantLayoutView: UIView {
       SBBTheme.applyShadow(to: barView.layer, enabled: true, level: .soft)
       contentPadLeading.constant = 6
       contentPadTrailing.constant = -6
-      contentPadTop.constant = 8
-      contentPadBottom.constant = -14
+      contentPadTop.constant = 6
+      contentPadBottom.constant = -4
+      contentRow.alignment = .fill
 
     case .flat:
       applyCorner(0)
@@ -443,8 +448,12 @@ final class VariantLayoutView: UIView {
       SBBTheme.applyShadow(to: barView.layer, enabled: false)
       contentPadLeading.constant = 0
       contentPadTrailing.constant = 0
-      contentPadTop.constant = 8
-      contentPadBottom.constant = -(bleedBottom + 18)
+      // Bar sits above safe area (see edgeBleed). Center icon+label in the chrome.
+      contentPadTop.constant = 6
+      contentPadBottom.constant = -4
+      contentRow.alignment = .fill
+      leftPod.alignment = .fill
+      rightPod.alignment = .fill
 
     case .material:
       applyCorner(0)
@@ -452,8 +461,11 @@ final class VariantLayoutView: UIView {
       SBBTheme.applyShadow(to: barView.layer, enabled: true, level: .soft)
       contentPadLeading.constant = 6
       contentPadTrailing.constant = -6
-      contentPadTop.constant = 8
-      contentPadBottom.constant = -(bleedBottom + 18)
+      contentPadTop.constant = 6
+      contentPadBottom.constant = -4
+      contentRow.alignment = .fill
+      leftPod.alignment = .fill
+      rightPod.alignment = .fill
 
     case .curved, .notchedFab, .wave:
       applyCorner(0)
@@ -464,11 +476,7 @@ final class VariantLayoutView: UIView {
       SBBTheme.applyShadow(to: barView.layer, enabled: shadowOn, level: .soft)
       contentPadLeading.constant = 2
       contentPadTrailing.constant = -2
-      // Edge-bleed paints under the home indicator (height already += bleedBottom).
-      // Inset content by safe area + 4pt (RN `paddingBottom: 4`) — no extra empty band.
-      contentPadBottom.constant = -(max(bleedBottom, 0) + 4)
-      // Intrinsic-height items sit on the content floor so labels aren't
-      // compressed inside a stretched cell, and no phantom pad under text.
+      contentPadBottom.constant = -(max(bleedBottom, 0) + 2)
       contentRow.alignment = .bottom
       leftPod.alignment = .bottom
       rightPod.alignment = .bottom
@@ -485,7 +493,7 @@ final class VariantLayoutView: UIView {
         contentPadTop.constant = withFab ? Self.cradleMouthY : 6
       } else if state.variant == .notchedFab {
         bodyFillTop.constant = 0
-        contentPadTop.constant = 6
+        contentPadTop.constant = 8
       }
       // Shape mask applied in layoutSubviews once bounds are known.
 
@@ -827,6 +835,12 @@ final class VariantLayoutView: UIView {
         return state.config.selectionStyle != .none
       }
     }()
+    let pinBottom: Bool = {
+      switch state.variant {
+      case .curved, .notchedFab, .wave: return true
+      default: return false
+      }
+    }()
     view.configure(
       item: item,
       active: active,
@@ -843,8 +857,12 @@ final class VariantLayoutView: UIView {
       selectionFill: item.selectedBackgroundColor,
       compact: compact,
       vertical: vertical,
-      pinToBottom: false
+      pinToBottom: pinBottom
     )
+    // Intrinsic-height cells when bottom-pinned so they don't stretch and
+    // shove the selection disc into the bar's top edge.
+    view.setContentHuggingPriority(pinBottom ? .required : .defaultLow, for: .vertical)
+    view.setContentCompressionResistancePriority(.required, for: .vertical)
     view.backgroundColor = .clear
     view.layer.cornerRadius = 0
     view.layer.shadowOpacity = 0

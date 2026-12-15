@@ -137,7 +137,8 @@ final class DemoViewController: UIViewController {
     let stepDuration: TimeInterval = 2.0
     for (offset, step) in steps.enumerated() {
       DispatchQueue.main.asyncAfter(deadline: .now() + 1.0 + Double(offset) * stepDuration) {
-        UIView.animate(withDuration: 0.32, delay: 0, options: [.curveEaseInOut]) {
+        // Instant layout — animating height/mask mid-switch caused empty/broken frames.
+        UIView.performWithoutAnimation {
           step()
           self.view.layoutIfNeeded()
         }
@@ -246,9 +247,11 @@ final class DemoViewController: UIViewController {
       right: insets.right
     )
     config.sceneColor = UIColor(hex: 0xE8EEF7)
-    bar.configuration = config
-    bar.reload()
-    view.layoutIfNeeded()
+    UIView.performWithoutAnimation {
+      bar.configuration = config
+      bar.reload(layoutPass: true)
+      view.layoutIfNeeded()
+    }
   }
 
   // MARK: - Config

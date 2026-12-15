@@ -2,10 +2,13 @@ import UIKit
 
 public enum SBBTheme {
   public static let minHit: CGFloat = 44
-  public static let iosTabHeight: CGFloat = 84
-  public static let defaultBarHeight: CGFloat = 86
-  public static let materialBarHeight: CGFloat = 100
-  public static let segmentedHeight: CGFloat = 92
+  /// Content height only (safe-area inset is added separately for edge-bleed styles).
+  /// Kept near the RN twin so labels aren't stranded above a tall empty chin.
+  public static let iosTabHeight: CGFloat = 56
+  /// Wave / Curved / Notched need a little more for the cradle mouth + labels.
+  public static let defaultBarHeight: CGFloat = 64
+  public static let materialBarHeight: CGFloat = 70
+  public static let segmentedHeight: CGFloat = 68
   public static let defaultFabSize: CGFloat = 56
   public static let defaultIconSize: CGFloat = 24
   public static let defaultSidebarWidth: CGFloat = 84
@@ -13,14 +16,17 @@ public enum SBBTheme {
   public static let waveBubble: CGFloat = 64
   public static let notchRadius: CGFloat = 36
   public static let defaultAnimationDuration: TimeInterval = 0.22
+  /// Selection disc around the icon — never scales with the full cell height.
+  public static let selectionCircleSize: CGFloat = 32
 
   public static func defaultBarHeight(for variant: SBBBottomBarVariant) -> CGFloat {
     switch variant {
     case .material: return materialBarHeight
     case .segmented: return segmentedHeight
-    case .flat: return iosTabHeight
-    case .floating: return 90
-    case .liquidGlass: return 92
+    // Icon-well (36) + label gap (6) + label (~12) + chrome pads ≈ 66+.
+    case .flat: return 66
+    case .floating: return 74
+    case .liquidGlass: return 76
     case .curved, .notchedFab, .wave, .sidebar: return defaultBarHeight
     }
   }
