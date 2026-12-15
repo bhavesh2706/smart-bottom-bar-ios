@@ -5,12 +5,13 @@
 ![platforms](https://img.shields.io/badge/platform-iOS%2015%2B-lightgrey.svg)
 ![languages](https://img.shields.io/badge/Swift%20%7C%20SwiftUI%20%7C%20ObjC-supported-brightgreen.svg)
 ![dependencies](https://img.shields.io/badge/deps-0-brightgreen.svg)
+[![YouTube demo](https://img.shields.io/badge/YouTube-Watch%20demo-FF0000?logo=youtube&logoColor=white)](https://youtube.com/shorts/HEwR31zqtgI)
 
 One native **iOS bottom tab bar**, **nine styles** — flat, curved, floating, wave, **Liquid Glass**, notched FAB, Material 3, segmented and a tablet sidebar. Center FAB, badges, dark mode, RTL and full theming. **Zero third-party dependencies.** Works from **Swift**, **SwiftUI**, and **Objective-C**.
 
 The CocoaPods twin of [`react-native-smart-bottom-bars`](https://www.npmjs.com/package/react-native-smart-bottom-bars).
 
-**[GitHub](https://github.com/bhavesh2706/smart-bottom-bar-ios) · [Issues](https://github.com/bhavesh2706/smart-bottom-bar-ios/issues) · [Example app](Example/) · [Contributing](CONTRIBUTING.md)**
+**[GitHub](https://github.com/bhavesh2706/smart-bottom-bar-ios) · [Issues](https://github.com/bhavesh2706/smart-bottom-bar-ios/issues) · [Video demo](https://youtube.com/shorts/HEwR31zqtgI) · [Example app](Example/) · [Contributing](CONTRIBUTING.md)**
 
 ## Preview
 
@@ -19,6 +20,8 @@ Recorded on the iOS Simulator: every variant with the center FAB, plus Wave tab 
 <p align="center">
   <img src="media/demo.gif" alt="SmartBottomBar: all nine variants and Wave tab switches on iOS Simulator" width="280" />
 </p>
+
+**[▶ Watch the full demo on YouTube](https://youtube.com/shorts/HEwR31zqtgI)** — all nine styles, center FAB, badges, Wave / Curved / Liquid Glass tour.
 
 ## Features
 
@@ -300,4 +303,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, the UI checklist, and PR expec
 
 ## License
 
-MIT © Bhavesh Barot — see [LICENSE](LICENSE).
+MIT · [Bhavesh Barot](https://github.com/bhavesh2706) · [GitHub](https://github.com/bhavesh2706/smart-bottom-bar-ios) · [YouTube](https://youtube.com/shorts/HEwR31zqtgI)
